@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this research artifact, please cite it as below."
+title: "Exact Global Minimum Cut in Directed Graphs with Truly Subquadratic Cut Queries"
+type: software
+authors:
+  - name: "Lane 06 contributors"
+version: "1.0.0"
+date-released: "2026-12-15"
+license: MIT
+keywords:
+  - directed global minimum cut
+  - cut queries
+  - Lean 4
+  - exact verification

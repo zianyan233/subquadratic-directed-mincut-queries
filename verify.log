@@ -1,0 +1,7 @@
+$ python3 verification/verify.py
+PASS 4164 exhaustive labeled simple digraphs (n=2..4), all thresholds and roots
+PASS 150 seeded digraphs (n=5..9), varied densities and thresholds
+PASS parallel pseudo-arcs, exact multiplicity and transpose
+PASS dense unique positive cut, symmetrization, terminal and posimodularity obstructions
+PASS 256 dense positive-cut disjointness instances (additivity and value)
+exit=0
