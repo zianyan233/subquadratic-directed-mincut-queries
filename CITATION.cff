@@ -3,12 +3,24 @@ message: "If you use this research artifact, please cite it as below."
 title: "Exact Global Minimum Cut in Directed Graphs with Truly Subquadratic Cut Queries"
 type: software
 authors:
-  - name: "Lane 06 contributors"
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
 version: "1.0.0"
-date-released: "2026-12-15"
+date-released: 2026-12-15
 license: MIT
 keywords:
   - directed global minimum cut
   - cut queries
   - Lean 4
   - exact verification
+preferred-citation:
+  type: generic
+  title: "Exact Global Minimum Cut in Directed Graphs with Truly Subquadratic Cut Queries"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  version: "1.0.0"
+  notes: "Independent preprint on directed global minimum cut, addressing Section 10 of arXiv:2607.26630v2."

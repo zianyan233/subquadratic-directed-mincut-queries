@@ -1,7 +1,13 @@
 \documentclass[11pt]{article}
+\pdftrailerid{}
+\pdfinfoomitdate=1
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{lmodern}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,pdfauthor={Yuanhongde Wang},
+  pdftitle={Exact Global Minimum Cut in Directed Graphs with Truly Subquadratic Cut Queries}]{hyperref}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
@@ -9,14 +15,14 @@
 \newcommand{\In}{c^-}
 \newcommand{\tO}{\widetilde O}
 \title{Exact Global Minimum Cut in Directed Graphs\\ with Truly Subquadratic Cut Queries}
-\author{Lane 06 research artifact}
-\date{December 15, 2026}
+\author{Yuanhongde Wang}
+\date{Independent preprint \quad 15 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
 Given a simple unweighted directed graph on \(n\) labelled vertices through
 a one-set directed cut oracle, we find an exact global minimum cut with
-probability at least \(2/3\), using \(O(n^{11/6}\log(2n))\) queries and
+probability at least \(1-e^{-2}\), using \(O(n^{11/6}\log(2n))\) queries and
 polynomial computation. The algorithm uses the pseudo-orientation and the
 additional-query terminal min-cut theorem of Bals, Tinca and Nazari.
 The key reduction is to reconstruct only selected rows of a
@@ -42,9 +48,12 @@ actual nontrivial cut and its exact oracle value. The value is never below
 specified below gives failure probability at most \(\eta\).
 \end{theorem}
 
-This answers the simple unweighted general-digraph question of
-Ghosh, Kuchlous, Mehra and Mukhopadhyay~\cite[Section~6]{score} and the
-global-minimum-cut question in Bals, Tinca and Nazari~\cite[Section~10]{bals}.
+This gives a bounded-error randomized answer to the subquadratic
+directed global minimum-cut question in Bals, Tinca and
+Nazari~\cite[Section~10]{bals}. It improves on the quadratic bound of
+Ghosh, Kuchlous, Mehra and Mukhopadhyay~\cite[Corollary~6]{score} for
+this problem, but does not give the linear upper bound sought in
+\cite[Section~6]{score}, nor a deterministic subquadratic algorithm.
 Neither tournaments, reachability alone, nor just one designated
 terminal pair is assumed. The theorem is not a claim for arbitrary
 capacities or arbitrary parallel multiplicity.
@@ -58,15 +67,15 @@ Let \(M_{uv}\in\{0,1,2\}\) denote the multiplicity of the unordered pair
    =\frac{C(\{u\})+C(X)-C(X\cup\{u\})}{2}.
 \]
 Thus this sum costs at most six directed cut queries. We use the following
-two results of Bals, Tinca and Nazari~\cite[Theorems~9.1 and~9.6]{bals}.
+two deterministic results of Bals, Tinca and Nazari~\cite[Theorems~9.1 and~9.6]{bals}.
 \begin{enumerate}
 \item In \(O(n^{9/5}\log(2n))\) queries, construct a known rule
-\(y_{uv}\in\{0,1/2,1\}\) on ordered pairs with
+\(y_{uv}\in\{0,1/2,1\}\) on ordered pairs of distinct vertices with
 \(y_{uv}+y_{vu}=1\). It induces an integral directed multigraph \(H\),
 where \(u\to v\) has multiplicity \(y_{uv}M_{uv}\), and
 \(d_H^+(v)=d_G^+(v)\) for every vertex.
-\item Given this rule, any specified minimum \(s\)-\(t\) cut (including a
-witness) can be computed in \(O(n^{5/3}\log(2n))\)
+\item Given this rule and any distinct terminals \(s,t\), a minimum \(s\)-\(t\)
+cut (including a witness) can be computed in \(O(n^{5/3}\log(2n))\)
 \emph{additional} queries. We use independent invocations, starting each
 from the same original rule; a residual orientation from one invocation
 is not reused as input to the next.
@@ -82,13 +91,14 @@ for every \(S\). In particular the reversed graphs \(G^{\rm rev}\) and
 In \(H\), to count arcs from \(u\) into a set \(X\), partition \(X\)
 by \(y_{uv}\) and form
 \(\sum_{a\in\{1/2,1\}} a\,M(u,\{v\in X:y_{uv}=a\})\).
-For \(H^{\rm rev}\), use \(y_{vu}\) instead.
+For \(H^{\rm rev}\), use \(y_{vu}\) instead. Thus a row count costs at most
+twelve directed queries; omit the row vertex from its own target set.
 Recursively halving \(X\) and pruning every zero-count node reports all
 positive entries and their exact multiplicities in a row. The query cost
 is \(O((1+d)\log(2n))\) for a row of out-degree \(d\): the number of
 positive leaves is at most \(d\), and every visited node other than the
-root is a child of an ancestor of a positive leaf. No reconstruction of
-all orientations or all skeleton edges is required.
+root is a child of an ancestor of a positive leaf. The search needs no
+prior knowledge of the other rows.
 
 \section{Small sides: reconstruct low-degree rows}
 \begin{lemma}
@@ -106,7 +116,7 @@ Thus \(e_G(\{v\},V\setminus S)\le e_G(S',\{v\})\le |S|-1\).
 Also \(e_G(\{v\},S')\le |S|-1\). Adding proves the claim.
 \end{proof}
 
-Fix an integer threshold \(K\). First query all singleton and co-singleton
+Fix an integer threshold \(1\le K\le n\). First query all singleton and co-singleton
 cuts. For each of the two directions \(D=G,G^{\rm rev}\), let \(L\) be the
 vertices of out-degree at most \(2(K-1)\) in \(D\), and report the
 complete rows for \(L\) in the corresponding implicit orientation.
@@ -115,7 +125,7 @@ Although \(H\) itself can have parallel arcs, the lemma is applied in the
 allows its use in \(H\) or \(H^{\rm rev}\).
 
 Find the cheapest nonempty proper outgoing side contained in \(L\).
-If \(L=V\), the graph is fully known and directed global min-cut is solved
+If \(L=V\), the representative is fully known, so solve its global min-cut
 offline. If \(L=\varnothing\), there is no candidate in this direction.
 Otherwise contract \(V\setminus L\) to a root \(r_0\); keep arcs with tail
 in \(L\) and discard all other arcs. Compute a minimum \(v\)-\(r_0\)
@@ -152,6 +162,11 @@ For failure probability \(\eta\), take
 There is no union bound over all optimal cuts: hitting a single fixed
 one is enough.
 
+For a worst-case bound in fair random bits, double either sample count.
+Use \(\lceil\log_2 n\rceil\) fresh bits per draw, mapping each of the first
+\(n\) strings to a distinct vertex and the rest to \(r\). The hit
+probability is at least \(K/(2n)\), giving the same failure bound.
+
 \section{Accounting and scope}
 Choose \(K=\lceil n^{5/6}\rceil\), which is in \([1,n]\).
 The preprocessing is paid once, and total queries for constant failure
@@ -164,13 +179,13 @@ In particular this is \(O(n^{2-\varepsilon})\), for example with
 \(\varepsilon=1/12\). One can verify the reported witness value with one
 extra query (which does not certify its optimality). Local computation
 is polynomial: the row searches, explicit max-flow calls and the
-published preprocessing and terminal routines can all be implemented
+cited preprocessing and terminal routines can all be implemented
 in polynomial time. High confidence does not turn a failed trial into
 an approximation guarantee; the output is an exact optimum on success
 and a feasible upper bound otherwise.
 
 Chekuri and Quanrud~\cite{chekuri} used the small-sink/large-sink split
-in the explicit-input model. The new combination here is to recover
+in the explicit-input model. Here we recover
 only the low-degree rows using orientation-aware one-set queries and
 amortize the cost of the pseudo-orientation over sampled exact terminal
 cut calls. The faster directed reachability protocol of
@@ -191,16 +206,16 @@ Use a bidirected clique \(H_0\) on \(b\ge3\) hubs, including distinct
 hub and has the fixed incoming arc \(h_0\to\ell_i\).
 For inputs \(x,y\in\{0,1\}^b\), add \(h_1\to\ell_i\) when \(x_i=0\)
 and \(h_2\to\ell_i\) when \(y_i=0\).
+On every input, also include a dummy leaf with incoming arcs from \(h_0,h_1\)
+and outgoing arcs to all hubs.
 Every vertex communicates with the fixed hub, so the graph is strongly
 connected. Any cut splitting the hub clique has value at least \(b-1\).
-A tail containing no hub sends at least \(b\) arcs per leaf. A proper
+A tail containing no hub sends \(b\) arcs per leaf. A proper
 tail containing every hub has the leaves it excludes as its head and
 its outgoing value is the sum of their incoming degrees. Hence an
 intersection has value 1, and disjoint input has value at least 2.
-If the input is disjoint and some bit is 1, a corresponding leaf
-has incoming degree 2. For the all-zero input, append one dummy leaf
-with fixed incoming degree 2 and outgoing arcs to all hubs (do so on
-every input). This makes the disjoint value exactly 2 in every case.
+The cut with the dummy leaf alone on the head side shows that the
+disjoint value is exactly 2, including for the all-zero input.
 For a unique intersection, there is exactly one value-1 cut.
 
 Public-coin players can simulate each oracle answer with two
@@ -217,9 +232,14 @@ including the deletion identity and row bound, transpose, cut
 representation, row restriction, and the terminal witness argument.
 The oracle subroutines of~\cite{bals}, the runtime and the probability
 analysis are mathematical arguments, not a claim of end-to-end Lean
-verification. The independent exact replay exercises reductions on
+verification. The exact replay exercises the reductions on
 all labelled digraphs with \(2\le n\le4\) and additional dense and
-asymmetric cases.
+asymmetric cases. The checker supplies reference answers for the two
+oracle primitives; it is not an implementation of their query bounds.
+
+\paragraph{Disclosure.} AI assisted with the mathematical development,
+writing, formalization and checks. This independent preprint has not
+undergone external peer review.
 
 \begin{thebibliography}{9}
 \bibitem{score} P. Ghosh, S. Kuchlous, S. Mehra and S. Mukhopadhyay.
@@ -227,7 +247,8 @@ asymmetric cases.
 Article 156. \href{https://doi.org/10.4230/LIPIcs.ESA.2026.156}{DOI}.
 \bibitem{bals} B. Bals, M. Tinca and Y. Nazari.
 \emph{Reachability with Subquadratic Cut Queries on Directed Graphs}.
-\href{https://arxiv.org/abs/2607.26630v2}{arXiv:2607.26630v2}, 2026.
+\href{https://arxiv.org/pdf/2607.26630v2\#page=25}{arXiv:2607.26630v2},
+4 November 2026, Sections~7--10.
 \bibitem{chekuri} C. Chekuri and K. Quanrud.
 \emph{Faster Algorithms for Rooted Connectivity in Directed Graphs}.
 ICALP 2021. \href{https://doi.org/10.4230/LIPIcs.ICALP.2021.49}{DOI}.

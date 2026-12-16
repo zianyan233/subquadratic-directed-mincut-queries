@@ -1,5 +1,5 @@
 .DS_Store
-.codex-tasks/
+.*-tasks/
 __pycache__/
 *.pyc
 lean/.lake/

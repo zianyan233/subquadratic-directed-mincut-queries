@@ -1,36 +1,61 @@
 #!/usr/bin/env python3
-"""Check local release files and the recorded replay / Lean acceptance evidence."""
+"""Check the distributed file set and recorded evidence. Does not invoke Lean."""
+from hashlib import sha256
 from pathlib import Path
-import hashlib
+import json
 import re
 
-root = Path(__file__).resolve().parent.parent
-files = [
-    "README.md", "REVIEW.md", "LITERATURE.md", "CITATION.cff", "LICENSE",
-    ".gitignore", "paper/main.tex", "paper/main.pdf",
-    "lean/DirectedGlobalCut.lean", "lean/Audit.lean", "lean/build-with-lock.py",
-    "lean/lakefile.toml", "lean/lake-manifest.json", "lean/lean-toolchain",
-    "lean/build.log", "verification/verify.py", "verification/README.md",
-    "verification/accept.py", "verify.log",
-]
-if (root / "STATUS.md").is_file():
-    files.append("STATUS.md")
-for name in files:
-    data = (root / name).read_bytes()
-    assert data, name
-    for base in (b"/" + b"Users/", b"/" + b"home/"):
-        assert base not in data, name
-    print(f"{hashlib.sha256(data).hexdigest()}  {name}")
-assert (root / "paper/main.pdf").read_bytes().startswith(b"%PDF-")
-replay = (root / "verify.log").read_text()
-assert replay.count("PASS ") >= 5 and replay.rstrip().endswith("exit=0")
-lean = (root / "lean/build.log").read_text()
-assert lean.rstrip().endswith("exit=0")
-assert "Build completed successfully" in lean
-assert len(re.findall(r"depends on axioms: \[propext, Classical.choice, Quot.sound\]", lean)) == 11
-assert not re.search(r"(?im)^error:|sorryAx|declaration uses 'sorry'", lean)
-for name in ("lean/DirectedGlobalCut.lean", "lean/Audit.lean"):
-    assert not re.search(r"\bsorry\b", (root / name).read_text())
-if "STATUS.md" in files:
-    assert (root / "STATUS.md").read_text().startswith("STATUS: SOLVED\n")
-print("PASS release artifact and evidence checks")
+ROOT = Path(__file__).resolve().parent.parent
+FILES = {
+    ".gitignore", "CITATION.cff", "LICENSE", "LITERATURE.md", "README.md",
+    "REVIEW.md", "STATUS.md", "lean/DirectedGlobalCut.lean", "lean/Probe.lean",
+    "lean/build.log", "lean/build.sh", "lean/lake-manifest.json", "lean/lakefile.toml",
+    "lean/lean-toolchain", "paper/main.pdf", "paper/main.tex", "verification/README.md",
+    "verification/accept.py", "verification/verify.py", "verify.log",
+}
+if not __debug__:
+    raise SystemExit("Run without -O so that evidence checks remain enabled.")
+
+
+def read(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def digest(name):
+    path = ROOT / name
+    assert path.is_file() and not path.is_symlink() and path.stat().st_size, name
+    assert path.resolve().is_relative_to(ROOT), name
+    return sha256(path.read_bytes()).hexdigest()
+
+
+listed = {}
+for line in read("SHA256SUMS").splitlines():
+    h, name = line.split("  ", 1)
+    assert re.fullmatch(r"[0-9a-f]{64}", h), h
+    assert name in FILES and name not in listed, name
+    listed[name] = h
+assert set(listed) == FILES, FILES ^ set(listed)
+for name, h in listed.items():
+    assert digest(name) == h, name
+assert (ROOT / "paper/main.pdf").read_bytes().startswith(b"%PDF-")
+replay = read("verify.log")
+assert replay.count("PASS ") == 5 and replay.rstrip().endswith("exit=0")
+assert "4164 exhaustive" in replay and "256 dense" in replay
+assert read("lean/lean-toolchain").strip() == "leanprover/lean4:v4.33.1"
+manifest = json.loads(read("lean/lake-manifest.json"))
+revision, = [p["rev"] for p in manifest["packages"] if p["name"] == "mathlib"]
+assert revision == "0df444a360eaa60ab8c11dca51a86af692955474"
+log = read("lean/build.log")
+assert revision in log and log.count("exit=0") == 2
+assert not re.search(r"(?im)^error:|sorryAx|declaration uses 'sorry'", log)
+for name in ("DirectedGlobalCut.lean", "Probe.lean"):
+    full_name = "lean/" + name
+    assert "SHA256 " + name + "  " + digest(full_name) in log
+    assert not re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", read(full_name))
+probes = re.findall(r"^#print axioms (DirectedGlobalCut\.\w+)$", read("lean/Probe.lean"), re.M)
+results = re.findall(r"^'(DirectedGlobalCut\.\w+)' depends on axioms: \[([^\]]+)\]$", log, re.M)
+assert len(probes) == len(set(probes)) == 11
+assert [name for name, _ in results] == probes
+for name, values in results:
+    assert set(values.split(", ")) <= {"propext", "Classical.choice", "Quot.sound"}, name
+print(f"PASS: {len(FILES)} file digests; recorded finite checks and {len(probes)} axiom reports")

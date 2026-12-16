@@ -1,11 +1,13 @@
-$ lean --version
-Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
+Cold source replay: Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+The dependency libraries were provisioned before both commands.
+
+SHA256 DirectedGlobalCut.lean  cc7e98127deb7a37bc38794a6411c25eac7f929b24cca25bd3538ba9ef34244d
+SHA256 Probe.lean  e8e842207333bec4bcfd11f4943f9f59874a5ee7e8c42edf88414e0aeccfeb57
+
+$ lean -j1 -DwarningAsError=true -o DirectedGlobalCut.olean DirectedGlobalCut.lean
 exit=0
-$ lake build
-✔ [6645/6647] Built DirectedGlobalCut (7.7s)
-Build completed successfully (6647 jobs).
-exit=0
-$ lake env lean Audit.lean
+
+$ lean -j1 -DwarningAsError=true Probe.lean
 'DirectedGlobalCut.cut_delete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DirectedGlobalCut.row_low' depends on axioms: [propext, Classical.choice, Quot.sound]
 'DirectedGlobalCut.degree_cut_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
