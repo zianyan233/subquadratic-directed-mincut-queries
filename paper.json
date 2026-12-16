@@ -1,0 +1,26 @@
+{
+  "title": "Exact Global Minimum Cut in Directed Graphs with Truly Subquadratic Cut Queries",
+  "status": "preprint",
+  "version": "1.0.0",
+  "date": "2026-12-15",
+  "authors": [
+    {
+      "name": "Yuanhongde Wang",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "license": "MIT",
+  "pdf": "paper/main.pdf",
+  "tex": "paper/main.tex",
+  "problemSources": [
+    {
+      "label": "arXiv:2607.26630v2 · Bals, Tinca and Nazari, §10 (p. 25)",
+      "url": "https://arxiv.org/pdf/2607.26630v2#page=25"
+    }
+  ],
+  "abstract": "A randomized algorithm finds an exact global minimum cut in a simple unweighted directed graph with probability at least 1−exp(−2), using O(n^(11/6) log(2n)) directed cut queries in the worst case. It does not give the linear query bound, a deterministic algorithm or a weighted-graph result.",
+  "verification": "Lean 4.33.1 checks the finite identities, degree bound, row restriction, transpose and terminal witness implications, but not the oracle primitives, probability analysis, query bound or communication lower bound. All 11 axiom reports list standard axioms only. Python checks finite instances with reference implementations of the oracle interfaces.",
+  "aiDisclosure": "AI assisted with mathematics, writing, formalization and checking. This preprint has not undergone external peer review.",
+  "github": "https://github.com/zianyan233/subquadratic-directed-mincut-queries",
+  "zenodoDoi": "10.5281/zenodo.25264565"
+}
